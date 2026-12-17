@@ -1,4 +1,4 @@
-name: Deploy Pages
+﻿name: Deploy Pages
 
 on:
   push:
@@ -24,18 +24,25 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
 
       - name: Prepare site
         run: |
           jq -e 'type == "object"' latest.json > /dev/null
-          mkdir _site
+          mkdir -p _site
           cp latest.json _site/
 
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
-      - id: deployment
+      - name: Deploy Pages
+        id: deployment
         uses: actions/deploy-pages@v5
