@@ -1,13 +1,14 @@
-name: Notify releases
+﻿name: Notify releases
 
 on:
   release:
-    types: [released]
+    types: [published]
 
 permissions: {}
 
 jobs:
   notify:
+    if: github.event.release.prerelease == false
     runs-on: ubuntu-latest
     steps:
       - name: Notify release repository

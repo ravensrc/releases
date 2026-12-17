@@ -14,7 +14,10 @@ for entry in "${PRODUCTS[@]}"; do
   key=${entry%%:*}
   repo=${entry#*:}
 
-  releases=$(gh api "repos/$OWNER/$repo/releases?per_page=100")
+  if ! releases=$(gh api "repos/$OWNER/$repo/releases?per_page=100"); then
+    echo "Warning: Unable to retrieve releases for $OWNER/$repo; preserving existing version." >&2
+    continue
+  fi
   tag=$(jq -r '
     [.[] | select(.draft == false and .prerelease == false)]
     | sort_by(.published_at) | last | .tag_name // empty
